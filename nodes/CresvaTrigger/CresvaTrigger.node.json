@@ -1,0 +1,10 @@
+{
+	"node": "n8n-nodes-cresva.cresvaTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Analytics", "Marketing & Content"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://github.com/cresva/n8n-nodes-cresva#credentials" }],
+		"primaryDocumentation": [{ "url": "https://github.com/cresva/n8n-nodes-cresva#readme" }]
+	}
+}

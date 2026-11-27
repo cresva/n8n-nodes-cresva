@@ -1,0 +1,60 @@
+{
+  "name": "n8n-nodes-cresva",
+  "version": "0.1.0",
+  "description": "n8n nodes for Cresva: ask questions about ad performance, read metrics, creatives, forecasts, attribution and budget recommendations, and trigger on anomalies, reports and failing syncs.",
+  "license": "MIT",
+  "homepage": "https://github.com/cresva/n8n-nodes-cresva#readme",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "cresva",
+    "marketing",
+    "analytics",
+    "advertising"
+  ],
+  "author": {
+    "name": "Cresva",
+    "url": "https://cresva.ai",
+    "email": "shubham@cresva.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cresva/n8n-nodes-cresva.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "vitest run --maxWorkers=1"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/CresvaApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Cresva/Cresva.node.js",
+      "dist/nodes/CresvaTrigger/CresvaTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.58.8",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2",
+    "n8n-workflow": "2.49.6",
+    "vitest": "^4.1.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
