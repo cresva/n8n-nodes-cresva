@@ -42,8 +42,11 @@ export function errorMessage(status: number, body: unknown): string {
 			const retry = typeof err.retry_after === 'number' ? err.retry_after : 60;
 			return `Cresva rate limit reached. Please retry later (in about ${retry} seconds).${detail}`;
 		}
-		case 400:
-			return `Cresva could not accept the request. If your account has more than one brand, choose a Brand.${detail}`;
+		case 400: {
+			// The API names the field it refused. Only a brand refusal gets the brand hint.
+			const brandHint = /brand/i.test(String(err.message ?? '')) ? ' If your account has more than one brand, choose a Brand.' : '';
+			return `Cresva could not accept the request.${brandHint}${detail}`;
+		}
 		default:
 			return `Cresva had an internal error (HTTP ${status}). Please retry later.${detail}`;
 	}

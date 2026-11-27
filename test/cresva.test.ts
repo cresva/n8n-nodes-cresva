@@ -28,7 +28,10 @@ describe('error messages', () => {
 		expect(errorMessage(401, fx.error('unauthorized', 'Unknown API key.'))).toMatch(/^Invalid API key\..*settings\/api-keys/);
 		expect(errorMessage(409, fx.error('data_not_ready', 'No forecast yet.'))).toMatch(/no data for this yet.*No forecast yet\./);
 		expect(errorMessage(429, fx.error('rate_limited', 'Slow down.', { retry_after: 30 }))).toMatch(/retry later \(in about 30 seconds\)/);
-		expect(errorMessage(400, fx.error('invalid_request', 'brand_id is required.'))).toMatch(/choose a Brand/);
+		expect(errorMessage(400, fx.error('invalid_request', 'This account has multiple brands. Pass brand_id to say which one you mean.'))).toMatch(/choose a Brand/);
+		expect(errorMessage(400, fx.error('invalid_request', 'days: Too small: expected number to be >=1.'))).toBe(
+			'Cresva could not accept the request. Cresva said: days: Too small: expected number to be >=1.',
+		);
 		expect(errorMessage(500, 'not json')).toMatch(/internal error \(HTTP 500\)/);
 	});
 });
@@ -103,11 +106,7 @@ describe('Cresva Trigger', () => {
 	});
 
 	it('a manual test run returns the newest item even on the first poll', async () => {
-		const out = await poll({ event: 'newReport' }, {}, 'manual', {
-			brand_id: BRAND_ID,
-			data: [{ id: 'rep_2', type: 'weekly', date_range: '2026-11-17 to 2026-11-23', generated_at: '2026-11-24T08:00:00.000Z', download_url: null }],
-			meta: {},
-		}).out;
+		const out = await poll({ event: 'newReport' }, {}, 'manual', fx.reports).out;
 		expect(out?.[0][0].json).toMatchObject({ id: 'rep_2', brand_id: BRAND_ID });
 	});
 });
@@ -128,7 +127,7 @@ describe('Cresva node', () => {
 	it('Get Metrics sends dates as YYYY-MM-DD and leaves the brand out when empty', async () => {
 		const { result, http } = run(
 			{ operation: 'getMetrics', brandId: '', dateFrom: '2026-11-01T00:00:00.000-05:00', dateTo: '2026-11-02', metricsOptions: { level: 'campaign' } },
-			[{ body: { data: [], totals: null, meta: {} } }],
+			[{ body: fx.metrics }],
 		);
 		await result;
 		expect(http.calls[0].options.qs).toEqual({ date_from: '2026-11-01', date_to: '2026-11-02', level: 'campaign' });
@@ -137,7 +136,7 @@ describe('Cresva node', () => {
 	it('Get Budget Recommendations sends only the constraints that are set', async () => {
 		const { result, http } = run(
 			{ operation: 'getBudgetRecommendations', brandId: BRAND_ID, optimizationGoal: 'maximize_roas', recommendationOptions: { min_roas: 2 } },
-			[{ body: { recommendations: [], meta: {} } }],
+			[{ body: fx.recommendations }],
 		);
 		await result;
 		expect(http.calls[0].options.body).toEqual({ brand_id: BRAND_ID, optimization_goal: 'maximize_roas', constraints: { min_roas: 2 } });

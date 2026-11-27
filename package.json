@@ -29,7 +29,8 @@
     "lint:fix": "n8n-node lint --fix",
     "release": "n8n-node release",
     "prepublishOnly": "n8n-node prerelease",
-    "test": "vitest run --maxWorkers=1"
+    "test": "vitest run --maxWorkers=1",
+    "live": "vitest run --config live/vitest.live.config.mjs --reporter=verbose --silent=false"
   },
   "files": [
     "dist"
