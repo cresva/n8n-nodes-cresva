@@ -2,9 +2,12 @@
 # release is published. n8n requires community nodes to be published from
 # GitHub Actions with npm provenance.
 #
-# Needs the NPM_TOKEN repository secret (an npm granular token with publish
-# rights on this package). It is not set yet, so this workflow fails at the
-# first step until it is.
+# Uses npm trusted publishing (OpenID Connect): no npm token and no
+# repository secret. npm must list this repository and workflow file as a
+# trusted publisher for the package (npmjs.com, package Settings, Trusted
+# Publisher: GitHub Actions, organization cresva, repository
+# n8n-nodes-cresva, workflow publish.yml). Trusted publishing needs npm
+# 11.5.1 or later, so the step below installs a pinned npm 11.
 #
 # Release: bump "version" in package.json, commit, then create a GitHub release
 # whose tag is v<version> (for example v0.1.0).
@@ -21,25 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # required for npm provenance
+      id-token: write # trusted publishing and provenance
     steps:
-      - name: Require NPM_TOKEN
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NPM_TOKEN" ]; then
-            echo "::error::The NPM_TOKEN repository secret is not set. Add it under Settings, Secrets and variables, Actions."
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Use npm 11 (trusted publishing needs 11.5.1 or later)
+        run: npm install -g npm@11.19.0
 
       - name: Install dependencies
         run: npm ci
@@ -62,5 +59,4 @@ jobs:
         # RELEASE_MODE lets the n8n-node prerelease hook allow npm publish.
         run: npm publish --provenance --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           RELEASE_MODE: 'true'
