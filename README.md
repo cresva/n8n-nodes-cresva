@@ -54,6 +54,14 @@ These come from the Cresva API today:
 - No `since` or cursor parameter; the trigger remembers the ids it has seen.
 - Report `download_url` is always empty, so New Report cannot attach the file.
 
+Coming to the Cresva API (built, not released yet). This integration does not use any of it until it is live, and keeps polling as described above:
+
+- **`GET /v1/me`**: the key's id, type (live or test), company and the brands it reaches. A cheaper connection test than `GET /v1/brands`.
+- **A documented brand order**: `GET /v1/brands` returns brands by `created_at`, oldest first, then by id.
+- **`updated_at` and a change feed** on `GET /v1/anomalies`, `GET /v1/reports` and `GET /v1/brands`: pass `updated_since` or the `next_cursor` from the last page, and get every row created or changed since, oldest first, with none repeated or skipped. That makes "updated item" triggers possible.
+- **A working `download_url`** on reports: a link to the PDF that works for 15 minutes without the key, and stops working at once if the key is revoked.
+- **Webhooks**: endpoints added in Cresva under Settings, Company, Webhooks receive `anomaly.created`, `report.generated` and `sync.failing`, signed with a `Cresva-Signature` header (HMAC-SHA256 over the timestamp and body), retried for about a day. Triggers could then be instant instead of polling.
+
 ## Development
 
 ```
