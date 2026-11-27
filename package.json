@@ -33,7 +33,8 @@
     "live": "vitest run --config live/vitest.live.config.mjs --reporter=verbose --silent=false"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
