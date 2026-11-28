@@ -30,7 +30,26 @@ export function itemsFor(event: PollEvent, body: IDataObject): IDataObject[] {
 				return { id, failure_episode_id: id, brand_id: brandId, ...row };
 			});
 	}
+	if (event === 'newAnomaly') return data.map((row) => anomalyItem(row, brandId));
 	return data.map((row) => ({ ...row, brand_id: brandId }));
+}
+
+/**
+ * An anomaly as the trigger emits it: `summary`, the API's plain-language
+ * sentence, comes first so it is what a workflow maps by default. The API adds
+ * `summary` from the release after 2026-11-28; until then (and for any row
+ * without one) it falls back to the detector's raw `note`. `note` is kept as is.
+ */
+export function anomalyItem(row: IDataObject, brandId: string): IDataObject {
+	const summary =
+		typeof row.summary === 'string' && row.summary.trim() !== ''
+			? row.summary
+			: typeof row.note === 'string'
+				? row.note
+				: null;
+	const rest: IDataObject = { ...row };
+	delete rest.summary;
+	return { summary, ...rest, brand_id: brandId };
 }
 
 /**

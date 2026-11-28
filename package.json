@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-cresva",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n nodes for Cresva: ask questions about ad performance, read metrics, creatives, forecasts, attribution and budget recommendations, and trigger on anomalies, reports and failing syncs.",
   "license": "MIT",
   "homepage": "https://github.com/cresva/n8n-nodes-cresva#readme",

@@ -16,7 +16,7 @@ export const fx = {
 	},
 	anomalies: (ids: string[]) => ({
 		brand_id: BRAND_ID,
-		data: ids.map((id) => ({ id, metric: 'cpa', value: 84.2, z_score: 3.1, severity: 3, status: 'active', detected_at: '2026-11-27T06:00:00.000Z', note: null })),
+		data: ids.map((id) => ({ id, metric: 'cpa', value: 84.2, z_score: 3.1, severity: 3, status: 'active', detected_at: '2026-11-27T06:00:00.000Z', summary: 'CPA was $84.20 on 27 Nov 2026, about 3 times its usual level of $28.40. Severity: high.', note: 'z=3.10 vs μ=28.40, σ=18.00' })),
 		meta,
 	}),
 	sync: (metaLastSuccess: string | null, metaStatus = 'failing') => ({

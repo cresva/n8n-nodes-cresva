@@ -19,7 +19,12 @@ export class CresvaTrigger implements INodeType {
 		group: ['trigger'],
 		version: [1],
 		subtitle: '={{$parameter["event"]}}',
-		description: 'Starts the workflow when Cresva detects an anomaly, generates a report or a sync starts failing',
+		// n8n's node picker merges this trigger into the Cresva node and shows THIS
+		// description for both (useActionsGeneration: app.description =
+		// trigger.description), so it describes the whole package, not only the
+		// trigger. Pinned in test/cresva.test.ts.
+		description:
+			'Ask questions about ad performance, read metrics, creatives, forecasts, attribution and budget recommendations, and start workflows when Cresva detects an anomaly, generates a report or a sync starts failing',
 		defaults: { name: 'Cresva Trigger' },
 		polling: true,
 		inputs: [],

@@ -3,7 +3,7 @@ import type { IDataObject, IExecuteFunctions, ILoadOptionsFunctions, IPollFuncti
 import { CresvaApi } from '../credentials/CresvaApi.credentials';
 import { Cresva } from '../nodes/Cresva/Cresva.node';
 import { CresvaTrigger } from '../nodes/CresvaTrigger/CresvaTrigger.node';
-import { episodeId, itemsFor, SEEN_CAP, selectNew } from '../nodes/Cresva/shared/polling';
+import { anomalyItem, episodeId, itemsFor, SEEN_CAP, selectNew } from '../nodes/Cresva/shared/polling';
 import { errorMessage } from '../nodes/Cresva/shared/transport';
 import { BRAND_ID, execContext, fx, pollContext } from './fakes';
 import pkg from '../package.json';
@@ -33,6 +33,36 @@ describe('error messages', () => {
 			'Cresva could not accept the request. Cresva said: days: Too small: expected number to be >=1.',
 		);
 		expect(errorMessage(500, 'not json')).toMatch(/internal error \(HTTP 500\)/);
+	});
+});
+
+describe('anomaly items', () => {
+	it('lead with the plain-language summary and keep the raw note', () => {
+		const [item] = itemsFor('newAnomaly', fx.anomalies(['anom_1']) as unknown as IDataObject);
+		expect(Object.keys(item)[0]).toBe('summary');
+		expect(item.summary).toBe('CPA was $84.20 on 27 Nov 2026, about 3 times its usual level of $28.40. Severity: high.');
+		expect(item.note).toBe('z=3.10 vs μ=28.40, σ=18.00');
+		expect(item.brand_id).toBe(BRAND_ID);
+	});
+
+	it('fall back to the note when the API sends no summary (the API before this release)', () => {
+		const item = anomalyItem({ id: 'anom_1', metric: 'cpa', note: 'z=3.10 vs μ=28.40, σ=18.00' }, BRAND_ID);
+		expect(item.summary).toBe('z=3.10 vs μ=28.40, σ=18.00');
+		expect(anomalyItem({ id: 'anom_2', summary: '', note: null }, BRAND_ID).summary).toBeNull();
+	});
+});
+
+describe('node picker text', () => {
+	// n8n merges a trigger into its app node in the picker and shows the
+	// TRIGGER's description for both (useActionsGeneration.ts:
+	// app.description = trigger.description). So the trigger's description must
+	// describe the package: the Cresva node's own actions, then the trigger.
+	it('the trigger description covers the Cresva node first, then the trigger', () => {
+		const action = new Cresva().description.description;
+		const trigger = new CresvaTrigger().description.description;
+		expect(trigger.startsWith('Ask questions about ad performance')).toBe(true);
+		expect(action.startsWith('Ask questions about ad performance')).toBe(true);
+		expect(trigger).toContain('detects an anomaly');
 	});
 });
 

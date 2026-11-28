@@ -39,7 +39,7 @@ Errors come back as plain messages: an invalid key says so, a forecast that does
 
 | Event | Fires |
 |---|---|
-| New Anomaly | once per newly detected anomaly, optionally filtered by status |
+| New Anomaly | once per newly detected anomaly, optionally filtered by status; each item starts with `summary`, a plain-language sentence, and keeps the raw `note` |
 | New Report | once per newly generated report, optionally filtered by type |
 | Sync Starts Failing | once per failure episode for each platform. It fires again only after a successful sync is followed by a new failure. |
 
@@ -49,7 +49,7 @@ The first poll after a workflow is activated records what already exists and emi
 
 These use Birchwell, Cresva's synthetic demo brand. A test key (`cresva_sk_test_`) returns the same kind of simulated data, so each one can be built before an ad account is connected.
 
-1. **Tell the team when Birchwell's CPA jumps.** Cresva Trigger, event New Anomaly, brand Birchwell. Add an IF node that keeps anomalies of severity 3 or more, then a Slack or email node that posts the metric, its value and the detector's note.
+1. **Tell the team when Birchwell's CPA jumps.** Cresva Trigger, event New Anomaly, brand Birchwell. Add an IF node that keeps anomalies of severity 3 or more, then a Slack or email node that posts the anomaly's `summary`, a plain-language sentence such as "CPA was $84.20 on 27 Nov 2026, about 3 times its usual level of $28.40. Severity: high." (the raw detector `note` is on the item too).
 2. **File every new Birchwell report.** Cresva Trigger, event New Report, brand Birchwell. Add a Google Sheets node that appends a row with the report's type, date range and when it was generated, so the account history keeps itself.
 3. **Ask a question every Monday.** A Schedule Trigger set to Monday at 09:00, then the Cresva node, resource Question, operation Ask, brand Birchwell, question "What was ROAS by channel last week?". Send the returned rows to your team.
 4. **Hear about a failing sync once.** Cresva Trigger, event Sync Starts Failing, brand Birchwell, then a notification node. It fires once per failure episode, not on every poll.
