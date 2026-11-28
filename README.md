@@ -2,7 +2,7 @@
 
 n8n community nodes for [Cresva](https://cresva.ai), the AI growth team for ecommerce brands. Ask plain language questions about ad performance across Meta, Google and TikTok, read metrics, creatives, forecasts, attribution and budget recommendations, and start workflows when Cresva detects an anomaly, generates a report or a platform sync starts failing.
 
-[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Limits](#limits)
+[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Example workflows](#example-workflows) · [Limits](#limits) · [API documentation](#api-documentation)
 
 ## Installation
 
@@ -45,6 +45,16 @@ Errors come back as plain messages: an invalid key says so, a forecast that does
 
 The first poll after a workflow is activated records what already exists and emits nothing, so activating a workflow does not replay history. A manual test run returns the newest item so there is something to map.
 
+## Example workflows
+
+These use Birchwell, Cresva's synthetic demo brand. A test key (`cresva_sk_test_`) returns the same kind of simulated data, so each one can be built before an ad account is connected.
+
+1. **Tell the team when Birchwell's CPA jumps.** Cresva Trigger, event New Anomaly, brand Birchwell. Add an IF node that keeps anomalies of severity 3 or more, then a Slack or email node that posts the metric, its value and the detector's note.
+2. **File every new Birchwell report.** Cresva Trigger, event New Report, brand Birchwell. Add a Google Sheets node that appends a row with the report's type, date range and when it was generated, so the account history keeps itself.
+3. **Ask a question every Monday.** A Schedule Trigger set to Monday at 09:00, then the Cresva node, resource Question, operation Ask, brand Birchwell, question "What was ROAS by channel last week?". Send the returned rows to your team.
+4. **Hear about a failing sync once.** Cresva Trigger, event Sync Starts Failing, brand Birchwell, then a notification node. It fires once per failure episode, not on every poll.
+5. **Get a budget split to review.** The Cresva node, resource Budget Recommendation, operation Get, brand Birchwell. The node only recommends: it changes no budget, and any change is made and approved in Cresva.
+
 ## Limits
 
 These come from the Cresva API today:
@@ -61,6 +71,10 @@ Coming to the Cresva API (built, not released yet). This integration does not us
 - **`updated_at` and a change feed** on `GET /v1/anomalies`, `GET /v1/reports` and `GET /v1/brands`: pass `updated_since` or the `next_cursor` from the last page, and get every row created or changed since, oldest first, with none repeated or skipped. That makes "updated item" triggers possible.
 - **A working `download_url`** on reports: a link to the PDF that works for 15 minutes without the key, and stops working at once if the key is revoked.
 - **Webhooks**: endpoints added in Cresva under Settings, Company, Webhooks receive `anomaly.created`, `report.generated` and `sync.failing`, signed with a `Cresva-Signature` header (HMAC-SHA256 over the timestamp and body), retried for about a day. Triggers could then be instant instead of polling.
+
+## API documentation
+
+The nodes call the Cresva public API at `https://api.cresva.ai`. Its documentation, including authentication, rate limits and errors, is at [cresva.ai/docs](https://cresva.ai/docs), and every endpoint is in the [API reference](https://cresva.ai/docs/reference).
 
 ## Development
 
