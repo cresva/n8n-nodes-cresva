@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-12)
+
+- Icons: the Cresva node, the Cresva Trigger and the Cresva API credential show the Cresva logo (dark mark on cream, 512 by 512) in place of the placeholder "C".
+
 ## 0.1.2 (2026-11-28)
 
 - Node picker: the Node details panel shows the package's own description. n8n merges Cresva Trigger into the Cresva node in the picker and shows the trigger's description for both, so the trigger's description now describes the whole package (the Cresva node's actions, then the trigger events).
